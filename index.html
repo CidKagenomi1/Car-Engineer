@@ -1,0 +1,783 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline';">
+    <title>Car Engineer - Pro Dashboard</title>
+    <link rel="stylesheet" href="./style.css">
+</head>
+
+<body>
+    <!-- MAIN MENU -->
+    <div id="main-menu" class="main-menu-container">
+        <div class="menu-content">
+            <h1 class="game-title">CAR ENGINEER</h1>
+            <p class="game-subtitle">PRO SIMULATOR</p>
+
+            <div class="menu-buttons">
+                <button class="menu-btn" id="btn-build-car">BUILD CAR</button>
+                <button class="menu-btn" id="btn-saved-car">SAVED CAR</button>
+                <button class="menu-btn" id="btn-competizione">COMPETIZIONE</button>
+                <button class="menu-btn" id="btn-setting-main">SETTING</button>
+                <button class="menu-btn" id="btn-exit">EXIT</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- GARAGE SCREEN (Full Screen) -->
+    <div id="garage-screen" class="full-screen-container" style="display: none;">
+        <div class="screen-header">
+            <div class="header-left">
+                <h1>SAVED COLLECTIONS</h1>
+                <p>Manage your custom engineered masterpieces</p>
+            </div>
+            <button class="btn-primary btn-close-screen" id="btn-close-garage" style="background: #334155;">← BACK TO
+                MENU</button>
+        </div>
+        <div id="garage-content" class="screen-content">
+            <!-- Garage items injected here -->
+        </div>
+    </div>
+
+    <!-- SETTINGS SCREEN (Full Screen) -->
+    <div id="settings-screen" class="full-screen-container" style="display: none;">
+        <div class="screen-header">
+            <div class="header-left">
+                <h1>SIMULATOR SETTINGS</h1>
+                <p>Global configuration and experimental tuning</p>
+            </div>
+            <button class="btn-primary btn-close-screen" id="btn-close-settings-screen" style="background: #334155;">←
+                BACK TO MENU</button>
+        </div>
+        <div class="screen-content">
+            <div class="settings-grid">
+                <!-- Settings items injected here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- COMPETIZIONE SCREEN (Full Screen) -->
+    <div id="competizione-screen" class="full-screen-container" style="display: none;">
+        <div class="screen-header" style="border-bottom-color: #ef4444;">
+            <div class="header-left">
+                <h1 style="color: #ef4444;">COMPETIZIONE ARENA</h1>
+                <p>Official FIA-Spec Racing & Endurance Challenges</p>
+            </div>
+            <button class="btn-primary btn-close-screen" id="btn-close-competizione" style="background: #334155;">← BACK
+                TO MENU</button>
+        </div>
+        <div id="competizione-content" class="screen-content">
+            <!-- Race selection and car selection injected here -->
+        </div>
+    </div>
+
+    <div class="app-container" id="builder-screen" style="display: none;">
+        <!-- Sidebar for Stats -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <h2>CAR ENGINEER</h2>
+                    <p>v1.5 Pro Designer</p>
+                </div>
+            </div>
+
+            <div class="sidebar-scroll-content">
+                <!-- CAR PERFORMANCE STATS (List Style) -->
+                <div class="sidebar-stats">
+                    <h3>PERFORMANCE ESTIMATES</h3>
+                    <div class="stats-list">
+                        <div class="stat-item"><span>Estimated HP</span><span id="stat-hp">0</span></div>
+                        <div class="stat-item"><span>Est. Torque</span><span id="stat-torque">0 Nm</span></div>
+                        <div class="stat-item"><span>Displacement</span><span id="stat-displacement">0 cc</span></div>
+                        <div class="stat-item"><span>Est. Weight</span><span id="stat-weight">0 kg</span></div>
+                        <div class="stat-item"><span>Handling</span><span id="stat-handling">0/100</span></div>
+                        <div class="stat-item"><span>Comfort</span><span id="stat-comfort">0/100</span></div>
+                        <div class="stat-item"><span>Safety</span><span id="stat-safety"
+                                style="color: #10b981;">0/100</span></div>
+                        <div class="stat-item"><span>Reliability</span><span id="stat-aero">0/100</span></div>
+                    </div>
+                </div>
+
+                <!-- LIVE CONFIGURATION (List Style) -->
+                <div class="sidebar-summary">
+                    <h3>LIVE CONFIGURATION</h3>
+                    <div class="live-config-list">
+                        <div class="config-item"><span>Engine</span><span id="summary-layout">--</span></div>
+                        <div class="config-item"><span>Material</span><span id="summary-material">--</span></div>
+                        <div class="config-item"><span>Valves</span><span id="summary-valvetrain">--</span></div>
+                        <div class="config-item"><span>Aspiration</span><span id="summary-aspiration">--</span></div>
+                        <div class="config-item"><span>Hybrid</span><span id="summary-hybrid">--</span></div>
+                        <div class="config-item"><span>Drivetrain</span><span id="summary-drivetrain">--</span></div>
+                        <div class="config-item"><span>Chassis</span><span id="summary-chassis">--</span></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="sidebar-actions">
+                <button id="btn-back-menu" class="btn-primary" style="background-color: #334155;">← MAIN MENU</button>
+                <button id="btn-setting-sidebar" class="btn-primary" style="background-color: #475569;">⚙
+                    SETTINGS</button>
+                <button id="btn-save-car-trigger" class="btn-primary" style="background-color: #10b981;">💾 SAVE &
+                    REVIEW</button>
+            </div>
+        </aside>
+
+        <!-- Main Form Area -->
+        <main class="main-content">
+            <nav class="tab-nav">
+                <button class="tab-btn active" data-tab="engine-tab">Engine Designer</button>
+                <button class="tab-btn" data-tab="hybrid-tab">Electric System</button>
+                <button class="tab-btn" data-tab="undercarriage-tab">Undercarriage</button>
+                <button class="tab-btn" data-tab="exterior-tab">Exterior Design</button>
+                <button class="tab-btn" data-tab="dyno-tab">Simulation & Dyno</button>
+                <button class="tab-btn" id="tab-btn-tuning" data-tab="tuning-tab"
+                    style="display: none; color: #f59e0b;">Illegal Tuning</button>
+            </nav>
+
+            <div class="tab-container">
+                <!-- ENGINE TAB -->
+                <div id="engine-tab" class="tab-content active">
+                    <div class="engine-designer-layout">
+                        <!-- CENTER: Engine Visualizer -->
+                        <div class="engine-visual-center">
+                            <div class="engine-visualizer-container">
+                                <div class="viz-label">LIVE ENGINE ARCHITECTURE</div>
+                                <div class="viz-controls">
+                                    <button onclick="EngineVisualizer.setView('front')" class="viz-btn">FRONT</button>
+                                    <button onclick="EngineVisualizer.setView('top')" class="viz-btn">TOP</button>
+                                </div>
+                                <canvas id="engine-visualizer-canvas"></canvas>
+                                <div id="visualizer-rpm-overlay">0 RPM</div>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT SIDEBAR: All Engine Controls -->
+                        <aside class="engine-config-sidebar">
+                            <form id="engine-form" class="compact-form">
+                                <section class="config-section">
+                                    <h3>Engine Configuration <span class="info-icon"
+                                            data-info="Pilih arsitektur utama mesin.">i</span></h3>
+                                    <div class="config-grid">
+                                        <div class="form-group">
+                                            <label>Layout Type</label>
+                                            <select id="engine-type" name="engineType">
+                                                <option value="" disabled selected>-- SELECT LAYOUT --</option>
+                                                <option value="none">None (Electric Only)</option>
+                                                <option value="inline">Inline (I)</option>
+                                                <option value="v">V-Engine (V)</option>
+                                                <option value="boxer">Boxer / Flat</option>
+                                                <option value="radial">Radial Engine</option>
+                                                <option value="wankel">Wankel</option>
+                                                <option value="vr">VR-Engine</option>
+                                                <option value="w">W-Engine</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group" id="cylinder-group" style="display: none;">
+                                            <label id="cylinder-label">Cylinders</label>
+                                            <select id="cylinder-count" name="cylinderCount"></select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Redline (RPM)</label>
+                                            <input type="number" id="redline-input" value="8000" min="2000" max="15000"
+                                                step="500">
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Block Material</label>
+                                            <select id="block-material" name="blockMaterial">
+                                                <option value="" disabled selected>-- SELECT MATERIAL --</option>
+                                                <option value="cast-iron">Cast Iron</option>
+                                                <option value="cast-aluminum">Cast Aluminum</option>
+                                                <option value="billet-aluminum">Billet Aluminum</option>
+                                                <option value="magnesium">Magnesium</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                <section class="config-section">
+                                    <h3>Internals & Valvetrain <span class="info-icon"
+                                            data-info="Bore/Stroke dan mekanisme katup.">i</span></h3>
+                                    <div id="piston-internals">
+                                        <div class="config-grid">
+                                            <div class="form-group">
+                                                <label>Bore (mm)</label>
+                                                <input type="number" id="bore" value="86" min="50" max="150" step="0.1">
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Stroke (mm)</label>
+                                                <input type="number" id="stroke" value="86" min="40" max="150"
+                                                    step="0.1">
+                                            </div>
+                                        </div>
+
+                                        <div class="config-grid" id="valvetrain-group">
+                                            <div class="form-group">
+                                                <label>Camshaft</label>
+                                                <select id="camshaft-type">
+                                                    <option value="" disabled selected>-- SELECT CAM --</option>
+                                                    <option value="ohv">OHV (Pushrod)</option>
+                                                    <option value="sohc">SOHC</option>
+                                                    <option value="dohc">DOHC</option>
+                                                </select>
+                                            </div>
+                                            <div class="form-group">
+                                                <label>Valves / Cyl</label>
+                                                <select id="valve-count">
+                                                    <option value="" disabled selected>-- VALVES --</option>
+                                                    <option value="2">2 Valves</option>
+                                                    <option value="3">3 Valves</option>
+                                                    <option value="4">4 Valves</option>
+                                                    <option value="5">5 Valves</option>
+                                                </select>
+                                            </div>
+                                        </div>
+                                        <div class="form-group">
+                                            <label style="display:flex;align-items:center;gap:0.5rem;cursor:pointer;">
+                                                <input type="checkbox" id="has-vvt" checked style="width:auto;"> VVT
+                                            </label>
+                                        </div>
+                                    </div>
+                                    <div id="wankel-internals" style="display: none;">
+                                        <div class="config-grid">
+                                            <div class="form-group">
+                                                <label>Rotor Porting</label>
+                                                <select id="wankel-porting">
+                                                    <option value="stock">Stock Ports</option>
+                                                    <option value="street">Street Port</option>
+                                                    <option value="bridge">Bridge Port</option>
+                                                    <option value="peripheral">Peripheral Port</option>
+                                                </select>
+                                            </div>
+
+                                        </div>
+                                    </div>
+                                </section>
+
+                                <section class="config-section">
+                                    <h3>Fuel & Air <span class="info-icon"
+                                            data-info="Sistem induksi dan bahan bakar.">i</span></h3>
+                                    <div class="config-grid">
+                                        <div class="form-group">
+                                            <label>Fuel System</label>
+                                            <select id="fuel-system" name="fuelSystem">
+                                                <option value="" disabled selected>-- SELECT FUEL --</option>
+                                                <option value="carburetor">Carburetor</option>
+                                                <option value="efi-port">Port Injection</option>
+                                                <option value="direct-injection">Direct Injection</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Aspiration</label>
+                                            <select id="aspiration">
+                                                <option value="" disabled selected>-- SELECT ASPIRATION --</option>
+                                                <option value="na">N/A</option>
+                                                <option value="turbo-single">Single Turbo</option>
+                                                <option value="turbo-twin">Twin Turbo</option>
+                                                <option value="turbo-quad">Quad Turbo</option>
+                                                <option value="supercharger-electric">Electric SC (e-SC)</option>
+                                                <option value="supercharger-twinscrew">Twin-Screw SC</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </section>
+
+                                <section class="config-section">
+                                    <h3>Exhaust System <span class="info-icon"
+                                            data-info="Sistem pembuangan gas.">i</span></h3>
+                                    <div class="config-grid">
+                                        <div class="form-group">
+                                            <label>Header</label>
+                                            <select id="exhaust-header">
+                                                <option value="" disabled selected>-- SELECT HEADER --</option>
+                                                <option value="cast">Cast Iron</option>
+                                                <option value="short-tube">Short Tube</option>
+                                                <option value="long-tube">Long Tube</option>
+                                                <option value="tubular">Tubular Race</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Layout</label>
+                                            <select id="exhaust-layout">
+                                                <option value="" disabled selected>-- LAYOUT --</option>
+                                                <option value="single">Single</option>
+                                                <option value="dual">Dual</option>
+                                                <option value="true-dual">True Dual</option>
+                                            </select>
+                                        </div>
+                                        <div class="form-group">
+                                            <label>Catalytic Conv.</label>
+                                            <select id="exhaust-cat">
+                                                <option value="" disabled selected>-- CATALYTIC --</option>
+                                                <option value="oem">OEM Cat</option>
+                                                <option value="high-flow">High-Flow Cat</option>
+                                                <option value="catless">Catless</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                </section>
+                            </form>
+
+                            <!-- ANIMATION CONTROL SECTION (MOVED TO BOTTOM) -->
+                            <section class="config-section"
+                                style="border: 1px solid rgba(59, 130, 246, 0.3); background: rgba(30, 41, 59, 0.5); margin-top: 1rem;">
+                                <h3 style="color: #60a5fa;">Animation Control</h3>
+                                <div class="form-group">
+                                    <label style="display:flex; justify-content:space-between;">
+                                        Manual RPM
+                                        <span id="manual-rpm-display" style="font-family: monospace; color: #f59e0b;">0
+                                            RPM</span>
+                                    </label>
+                                    <input type="range" id="visualizer-rpm-slider" value="0" min="0" max="12000"
+                                        step="100" style="accent-color: #f59e0b;">
+                                    <p style="font-size: 0.7rem; color: var(--text-dim); margin-top: 0.3rem;">Geser
+                                        untuk simulasi kecepatan putaran mesin.</p>
+                                </div>
+                            </section>
+                        </aside>
+                    </div>
+                </div>
+                <!-- ELECTRIC SYSTEM TAB -->
+                <div id="hybrid-tab" class="tab-content">
+                    <div class="designer-layout">
+                        <!-- CENTER: Blueprint -->
+                        <div class="designer-visual-center">
+                            <div class="designer-visualizer-container">
+                                <div class="viz-label">LIVE ELECTRIC SYSTEM ARCHITECTURE</div>
+                                <canvas id="hybrid-visualizer-canvas"></canvas>
+                            </div>
+                        </div>
+
+                        <!-- RIGHT SIDEBAR: Config -->
+                        <aside class="designer-config-sidebar">
+                            <section class="config-section">
+                                <h3>Electric System Configuration <span class="info-icon"
+                                        data-info="Adds electric motors for instant torque and lower emissions.">i</span>
+                                </h3>
+                                <div class="config-grid">
+                                    <div class="form-group">
+                                        <label>Electric System Type</label>
+                                        <select id="hybrid-type">
+                                            <option value="" disabled selected>-- SELECT SYSTEM --</option>
+                                            <option value="none">None (Pure ICE)</option>
+                                            <option value="mild">Mild Hybrid (48V)</option>
+                                            <option value="full">Full Hybrid (HEV)</option>
+                                            <option value="phev">Plug-in Hybrid (PHEV)</option>
+                                            <option value="bev">Full Electric (BEV)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Motor Layout</label>
+                                        <select id="hybrid-motor">
+                                            <option value="single">Single Motor</option>
+                                            <option value="dual">Dual Motor (AWD)</option>
+                                            <option value="triple">Triple Motor (Perf)</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section class="config-section">
+                                <h3>Motor & Battery <span class="info-icon"
+                                        data-info="PMSM: Efisiensi tinggi. IM: Tangguh di RPM tinggi. SRM: Tahan panas.">i</span>
+                                </h3>
+                                <div class="config-grid">
+                                    <div class="form-group">
+                                        <label>Motor Topology</label>
+                                        <select id="hybrid-topology">
+                                            <option value="radial">Radial Flux (Classic)</option>
+                                            <option value="axial">Axial Flux (Pancake)</option>
+                                            <option value="transverse">Transverse Flux</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Motor Core Type</label>
+                                        <select id="hybrid-core">
+                                            <option value="pmsm" selected>Permanent Magnet (PMSM)</option>
+                                            <option value="im">Induction Motor (IM)</option>
+                                            <option value="srm">Switched Reluctance (SRM)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Battery Chemistry</label>
+                                        <select id="hybrid-battery">
+                                            <option value="li-ion" selected>Lithium-Ion (Li-ion)</option>
+                                            <option value="lfp">LFP (Iron Phosphate)</option>
+                                            <option value="solid-state">Solid State (Next-Gen)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Motor Power (kW)</label>
+                                        <input type="number" id="hybrid-power" value="0" min="0" max="1000">
+                                        <p class="input-hint">1 kW ≈ 1.34 HP</p>
+                                    </div>
+                                </div>
+                            </section>
+                        </aside>
+                    </div>
+                </div>
+
+                <!-- UNDERCARRIAGE TAB -->
+                <div id="undercarriage-tab" class="tab-content">
+                    <div class="designer-layout">
+                        <div class="designer-visual-center">
+                            <div class="designer-visualizer-container">
+                                <div class="viz-label">LIVE UNDERCARRIAGE ARCHITECTURE</div>
+                                <canvas id="undercarriage-visualizer-canvas"></canvas>
+                            </div>
+                        </div>
+                        <aside class="designer-config-sidebar">
+                            <section class="config-section">
+                                <h3>Drivetrain & Transmission <span class="info-icon"
+                                        data-info="FWD efisien. RWD sporty. AWD traksi maksimal.">i</span></h3>
+                                <div class="config-grid">
+                                    <div class="form-group">
+                                        <label>Drive Type</label>
+                                        <select id="drive-type">
+                                            <option value="" disabled selected>-- SELECT DRIVE --</option>
+                                            <option value="fwd">FWD</option>
+                                            <option value="rwd">RWD</option>
+                                            <option value="awd">AWD</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Transmission</label>
+                                        <select id="transmission">
+                                            <option value="" disabled selected>-- SELECT GEARBOX --</option>
+                                            <option value="mt">Manual (MT)</option>
+                                            <option value="at">Automatic (AT)</option>
+                                            <option value="cvt">CVT</option>
+                                            <option value="amt">AMT</option>
+                                            <option value="dct">Dual-Clutch (DCT)</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Gears</label>
+                                        <input type="number" id="gear-count" value="6" min="1" max="10">
+                                    </div>
+                                </div>
+                            </section>
+
+                            <section class="config-section">
+                                <h3>Suspension & Chassis <span class="info-icon"
+                                        data-info="Monotube kaku untuk track. Twin-Tube nyaman untuk harian.">i</span>
+                                </h3>
+
+                                <div class="form-group">
+                                    <label>Damper Type</label>
+                                    <select id="damper-type">
+                                        <option value="twin-tube" selected>Twin-Tube</option>
+                                        <option value="monotube">Monotube</option>
+                                    </select>
+                                </div>
+                                <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px;">
+                                    <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;"><input
+                                            type="checkbox" id="susp-adaptive"> Adaptive Dampers</label>
+                                    <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;"><input
+                                            type="checkbox" id="susp-progressive"> Progressive Springs</label>
+                                    <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;"><input
+                                            type="checkbox" id="susp-polyurethane"> Poly Bushings</label>
+                                </div>
+                            </section>
+
+                            <section class="config-section">
+                                <h3>Steering & Brakes</h3>
+                                <div class="config-grid">
+                                    <div class="form-group">
+                                        <label>Steering</label>
+                                        <select id="steering-type">
+                                            <option value="manual">Manual</option>
+                                            <option value="hps">HPS</option>
+                                            <option value="ehps">eHPS</option>
+                                            <option value="eps" selected>EPS</option>
+                                            <option value="steer-by-wire">Steer-by-Wire</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Brake Hardware</label>
+                                        <select id="brake-type">
+                                            <option value="drum">Drum</option>
+                                            <option value="disc" selected>Solid Disc</option>
+                                            <option value="ventilated">Ventilated</option>
+                                            <option value="drilled-slotted">Drilled & Slotted</option>
+                                            <option value="carbon-ceramic">Carbon Ceramic</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <div style="display: flex; flex-direction: column; gap: 6px; margin-top: 8px;">
+                                    <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;"><input
+                                            type="checkbox" id="steer-vgrs"> VGRS</label>
+                                    <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;"><input
+                                            type="checkbox" id="steer-4ws"> 4WS</label>
+                                    <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;"><input
+                                            type="checkbox" id="brake-abs" checked> ABS & EBD</label>
+                                    <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;"><input
+                                            type="checkbox" id="brake-regen"> Regen Braking</label>
+                                    <label style="display:flex;align-items:center;gap:8px;font-size:0.8rem;"><input
+                                            type="checkbox" id="brake-aeb"> AEB</label>
+                                </div>
+                            </section>
+                        </aside>
+                    </div>
+                </div>
+                <!-- EXTERIOR TAB -->
+                <div id="exterior-tab" class="tab-content">
+                    <div class="designer-layout">
+                        <div class="designer-visual-center">
+                            <div class="designer-visualizer-container">
+                                <div class="viz-label" id="exterior-viz-label">LIVE EXTERIOR DESIGN ARCHITECTURE</div>
+                                <canvas id="exterior-visualizer-canvas"></canvas>
+                                <!-- Dynamic overlay container generated by ExteriorVisualizer.js -->
+                            </div>
+                        </div>
+                        <aside class="designer-config-sidebar">
+                            <section class="config-section">
+                                <h3>Chassis & Body <span class="info-icon"
+                                        data-info="Carbon Monocoque sangat ringan. Ladder frame tangguh untuk offroad.">i</span>
+                                </h3>
+                                <div class="config-grid">
+                                    <div class="form-group">
+                                        <label>Chassis Type</label>
+                                        <select id="chassis-type" onchange="ExteriorVisualizer.render()">
+                                            <option value="ladder">Ladder Frame</option>
+                                            <option value="unibody" selected>Unibody</option>
+                                            <option value="spaceframe">Spaceframe</option>
+                                            <option value="monocoque">Carbon Monocoque</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Body Panels</label>
+                                        <select id="body-material" onchange="ExteriorVisualizer.render()">
+                                            <option value="" disabled selected>-- SELECT PANELS --</option>
+                                            <option value="steel">Steel</option>
+                                            <option value="aluminum">Aluminum</option>
+                                            <option value="fiberglass">Fiberglass</option>
+                                            <option value="carbon">Carbon Fiber</option>
+                                        </select>
+                                    </div>
+                                </div>
+                                <!-- MATERIAL PREVIEW BOX -->
+                                <div id="material-preview-box" style="margin-top: 1rem; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px; border: 1px solid rgba(59, 130, 246, 0.2);">
+                                    <div style="font-size: 0.65rem; color: #64748b; margin-bottom: 5px; text-transform: uppercase; letter-spacing: 1px;">Material Preview</div>
+                                    <div style="display: flex; align-items: center; gap: 12px;">
+                                        <div id="material-img-sample" style="width: 60px; height: 60px; border-radius: 4px; border: 1px solid #334155; background-size: cover; background-image: url('./assets/metal.jpg');"></div>
+                                        <div>
+                                            <div id="material-name-label" style="color: #f1f5f9; font-weight: bold; font-size: 0.9rem;">STEEL</div>
+                                            <div id="material-desc-label" style="font-size: 0.7rem; color: #64748b;">Industrial grade structural steel</div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </section>
+                            <section class="config-section">
+                                <h3>Aerodynamics <span class="info-icon"
+                                        data-info="Downforce untuk grip tikungan, tapi mengorbankan top speed (Drag).">i</span>
+                                </h3>
+                                <div class="config-grid">
+                                    <div class="form-group">
+                                        <label>Front Aero</label>
+                                        <select id="aero-front" onchange="ExteriorVisualizer.render()">
+                                            <option value="" disabled selected>-- SELECT FRONT --</option>
+                                            <option value="none">Standard Bumper</option>
+                                            <option value="splitter">Front Splitter</option>
+                                            <option value="canards">Splitter + Canards</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Rear Aero</label>
+                                        <select id="aero-rear" onchange="ExteriorVisualizer.render()">
+                                            <option value="" disabled selected>-- SELECT REAR --</option>
+                                            <option value="none">Standard Trunk</option>
+                                            <option value="ducktail">Ducktail Spoiler</option>
+                                            <option value="gt-wing">GT Wing</option>
+                                            <option value="active">Active Aero</option>
+                                        </select>
+                                    </div>
+                                    <div class="form-group">
+                                        <label>Underbody</label>
+                                        <select id="aero-under" onchange="ExteriorVisualizer.render()">
+                                            <option value="" disabled selected>-- SELECT UNDERBODY --</option>
+                                            <option value="exposed">Exposed</option>
+                                            <option value="flat">Flat Floor</option>
+                                            <option value="diffuser">Flat + Diffuser</option>
+                                            <option value="vacuum">Vacuum Fan</option>
+                                        </select>
+                                    </div>
+                                </div>
+                            </section>
+                             </section>
+                        </aside>
+                    </div>
+                </div>
+
+                <!-- ILLEGAL TUNING TAB -->
+                <div id="tuning-tab" class="tab-content">
+                    <div class="compact-form">
+                        <section class="form-section"
+                            style="border: 1px solid #78350f; background: rgba(120, 53, 15, 0.05);">
+                            <h3 style="color: #f59e0b;">🔓 ILLEGAL TUNING & BEYOND-SPEC MODS</h3>
+                            <div class="grid-2-col">
+                                <div class="form-group">
+                                    <label>Override Cylinder Count (Max 64)</label>
+                                    <input type="number" id="cheat-cylinders" value="4" min="1" max="64">
+                                </div>
+                                <div class="form-group">
+                                    <label>Custom Turbo Count</label>
+                                    <input type="number" id="cheat-turbos" value="0" min="0" max="16">
+                                </div>
+                                <div class="form-group">
+                                    <label>Manual Drag Coefficient</label>
+                                    <input type="number" id="cheat-drag" value="0.30" min="0.01" max="1.0" step="0.01">
+                                </div>
+                                <div class="form-group">
+                                    <label>Manual Downforce (kg)</label>
+                                    <input type="number" id="cheat-downforce" value="0" min="-1000" max="50000">
+                                </div>
+                                <div class="form-group"
+                                    style="display: flex; align-items: center; gap: 10px; padding-top: 15px;">
+                                    <input type="checkbox" id="cheat-twincharge"
+                                        style="width: 20px; height: 20px; cursor: pointer;">
+                                    <label style="margin: 0; color: #f59e0b; font-weight: bold;">FORCE TWIN-CHARGING
+                                        (TURBO + SC)</label>
+                                </div>
+                                <div class="form-group"
+                                    style="display: flex; align-items: center; gap: 10px; padding-top: 15px;">
+                                    <input type="checkbox" id="cheat-unstable"
+                                        style="width: 20px; height: 20px; cursor: pointer;">
+                                    <label style="margin: 0; color: #f59e0b; font-weight: bold;">ENABLE UNSTABLE PHYSICS
+                                        (EXPLOSIONS)</label>
+                                </div>
+                            </div>
+                            <div
+                                style="margin-top: 1.5rem; padding: 1rem; background: rgba(0,0,0,0.2); border-radius: 6px; border-left: 3px solid #f59e0b;">
+                                <p style="font-size: 0.8rem; color: #94a3b8; line-height: 1.4; margin: 0;">
+                                    <strong>WARNING:</strong> These modifications bypass the Head Engineer's safety
+                                    protocols. Using these values may result in engine failure, aerodynamic lift-off, or
+                                    data corruption in the simulation.
+                                </p>
+                            </div>
+                        </section>
+                    </div>
+                </div>
+
+                <!-- DYNO & SIMULATION TAB -->
+                <div id="dyno-tab" class="tab-content">
+                    <div class="dyno-container">
+                        <div class="dyno-header">
+                            <div class="dyno-stats">
+                                <div class="dyno-stat-box">
+                                    <span class="gauge-label">RPM</span>
+                                    <span class="gauge-value" id="dyno-rpm" style="color: #38bdf8;">0</span>
+                                </div>
+                                <div class="dyno-stat-box">
+                                    <span class="gauge-label">POWER (HP)</span>
+                                    <span class="gauge-value" id="dyno-hp" style="color: #ef4444;">0.0</span>
+                                </div>
+                                <div class="dyno-stat-box">
+                                    <span class="gauge-label">TORQUE (Nm)</span>
+                                    <span class="gauge-value" id="dyno-torque">0.0</span>
+                                </div>
+                                <div class="dyno-stat-box">
+                                    <span class="gauge-label">EST. SPEED (KM/H)</span>
+                                    <span class="gauge-value" id="dyno-speed" style="color: #fbbf24;">0</span>
+                                </div>
+                            </div>
+                            <div style="display: flex; gap: 10px;">
+                                <button class="btn-primary" id="btn-run-dyno"
+                                    style="padding: 0.5rem 1rem; font-size: 0.9rem;">⚙️ DYNO SWEEP</button>
+                                <button class="btn-primary" id="btn-run-nurburgring"
+                                    style="padding: 0.5rem 1rem; font-size: 0.9rem; background-color: #059669;">🏁
+                                    NÜRBURGRING LAP</button>
+                                <button class="btn-primary" id="btn-run-autobahn"
+                                    style="padding: 0.5rem 1rem; font-size: 0.9rem; background-color: #ea580c;">🛣️
+                                    AUTOBAHN RUN</button>
+                            </div>
+                        </div>
+                        <div class="dyno-viewport">
+                            <canvas id="dyno-canvas"></canvas>
+                        </div>
+
+                        <div id="dyno-analysis" class="form-section"
+                            style="display: none; margin-top: 0.5rem; background-color: rgba(16, 185, 129, 0.05); border-color: #059669;">
+                            <div style="display: flex; gap: 2rem; align-items: flex-start;">
+                                <div style="flex: 1;">
+                                    <h3 style="color: #10b981; margin-bottom: 0.5rem;"><span
+                                            style="margin-right: 8px; font-size: 1.1em;">👨‍🔧</span> Head Engineer's
+                                        Build Analysis</h3>
+                                    <div id="dyno-analysis-text"
+                                        style="color: var(--text-main); font-size: 0.85rem; line-height: 1.5;"></div>
+                                </div>
+                                <div id="track-map-container"
+                                    style="width: 250px; background: rgba(0,0,0,0.3); padding: 10px; border-radius: 8px; border: 1px solid rgba(16, 185, 129, 0.2); display: none;">
+                                    <div
+                                        style="font-size: 0.65rem; color: #64748b; margin-bottom: 5px; text-align: center; letter-spacing: 1px;">
+                                        TRACK SCHEMATIC: NÜRBURGRING</div>
+                                    <img src="./assets/Nurburgring_map.png"
+                                        style="width: 100%; filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.3));">
+                                </div>
+                            </div>
+
+                            <!-- Prompt Save Button inside analysis -->
+                            <div
+                                style="margin-top: 1.5rem; display: flex; justify-content: center; border-top: 1px solid rgba(16, 185, 129, 0.2); padding-top: 1rem;">
+                                <button id="btn-save-car-dyno" class="btn-primary"
+                                    style="background-color: #10b981; width: 100%; max-width: 350px;">💾 SAVE THIS BUILD
+                                    TO GARAGE</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- System Core -->
+    <script src="./errorSystem.js"></script>
+    <script src="./car/carConfig.js"></script>
+    <script src="./main/appState.js"></script>
+
+    <!-- Engine Module -->
+    <script src="./engine/engineCalculator.js"></script>
+    <script src="./engine/engineTemplates.js"></script>
+    <script src="./engine/engineUI.js"></script>
+
+    <!-- Car Module -->
+    <script src="./car/carCalculator.js"></script>
+    <script src="./car/carResults.js"></script>
+    <script src="./car/trackSimulation.js"></script>
+
+    <!-- Dyno Module -->
+    <script src="./dyno/dynoSimulation.js"></script>
+    <script src="./dyno/dynoRenderer.js"></script>
+    <script src="./dyno/dynoVisualization.js"></script>
+
+    <!-- Save & Garage Module -->
+    <script src="./save/carManager.js"></script>
+    <script src="./save/reviewGenerator.js"></script>
+    <script src="./save/reviewUI.js"></script>
+    <script src="./save/garageUI.js"></script>
+
+    <!-- Competizione Module -->
+    <script src="./competizione/opponents.js"></script>
+    <script src="./competizione/competizioneUI.js"></script>
+    <script src="./competizione/raceLogic.js"></script>
+
+    <!-- UI Components -->
+    <script src="./ui/tabManager.js"></script>
+    <script src="./ui/sidebarUI.js"></script>
+    <script src="./ui/settingsUI.js"></script>
+    <script src="./ui/buttonHandlers.js"></script>
+
+    <script src="./engine/engineCanvas.js"></script>
+    <script src="./engine/engineAnimation.js"></script>
+    <script src="./engine/engineVisualizer.js"></script>
+
+    <!-- Designer Visualizers -->
+    <script src="./hybrid/hybridVisualizer.js"></script>
+    <script src="./undercarriage/undercarriageVisualizer.js"></script>
+    <script src="./exterior/exteriorVisualizer.js"></script>
+
+    <script src="./main/renderer.js"></script>
+</body>
+
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "car-engineer",
+  "version": "1.0.0",
+  "description": "Car Engineer Game",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron ."
+  },
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "electron": "^30.0.0"
+  }
+}
