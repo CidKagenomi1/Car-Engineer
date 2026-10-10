@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Car Engineer: Character Tuning Studio</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <!-- Plotly CDN with offline Electron fallback -->
+    <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+    <script>
+        if (!window.Plotly) {
+            document.write('<script src="../../node_modules/plotly.js-dist-min/plotly.min.js"><\\/script>');
+        }
+    </script>
+    <style>
+        :root {
+            --bg-base: #000000;
+            --bg-panel: #050507;
+            --bg-card: #0a0a0c;
+            --bg-card-subtle: #0f0f13;
+            --bg-input: #141418;
+            --border-dim: #1c1c22;
+            --border-medium: #27272f;
+            --border-highlight: #ffffff;
+            --accent-cyan: #38bdf8;
+            --accent-amber: #f59e0b;
+            --accent-emerald: #10b981;
+            --accent-rose: #f43f5e;
+            --text-main: #f4f4f6;
+            --text-secondary: #a1a1aa;
+            --text-muted: #71717a;
+            --text-dim: #3f3f46;
+        }
+
+        html {
+            font-size: 13.5px;
+        }
+
+        * { 
+            box-sizing: border-box; 
+            margin: 0; 
+            padding: 0; 
+        }
+
+        /* Sleek Minimalist Scrollbars */
+        ::-webkit-scrollbar {
+            width: 4px;
+            height: 4px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #000000;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #27272a;
+            border-radius: 1px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #3f3f46;
+        }
+
+        body {
+            font-family: 'Outfit', -apple-system, sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Header - Linear Technical Command Bar */
+        header {
+            background: #000000;
+            border-bottom: 1px solid var(--border-dim);
+            padding: 6px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            z-index: 10;
+        }
+
+        .brand-title {
+            font-size: 0.98rem;
+            font-weight: 800;
+            letter-spacing: 2px;
+            color: #ffffff;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .brand-title span {
+            color: #ffffff;
+        }
+
+        .brand-slash {
+            color: var(--text-dim);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 400;
+        }
+
+        .brand-subtitle {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            letter-spacing: 1.2px;
+            font-weight: 600;
+        }
+
+        .preset-bar {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+
+        /* Linear Segmented Preset Buttons */
+        .btn-preset {
+            background: #09090b;
+            border: 1px solid var(--border-dim);
+            color: var(--text-secondary);
+            padding: 4px 10px;
+            border-radius: 2px;
+            font-size: 0.7rem;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            letter-spacing: 0.3px;
+            cursor: pointer;
+            transition: all 0.15s ease;
+        }
+
+        .btn-preset:hover {
+            color: #ffffff;
+            border-color: var(--border-medium);
+            background: #141418;
+        }
+
+        .btn-preset.active {
+            border-color: #ffffff;
+            color: #000000;
+            background: #ffffff;
+            font-weight: 700;
+        }
+
+        /* Chart Mode Switcher - Linear Segmented Control */
+        .chart-tab-bar {
+            display: flex;
+            gap: 4px;
+            margin-bottom: 6px;
+            overflow-x: auto;
+            padding-bottom: 2px;
+        }
+
+        .btn-chart-mode {
+            background: #09090b;
+            border: 1px solid var(--border-dim);
+            color: var(--text-muted);
+            padding: 3px 8px;
+            border-radius: 2px;
+            font-size: 0.65rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 600;
+            letter-spacing: 0.4px;
+            cursor: pointer;
+            white-space: nowrap;
+            transition: all 0.15s ease;
+        }
+
+        .btn-chart-mode:hover {
+            color: #ffffff;
+            border-color: var(--border-medium);
+            background: #141418;
+        }
+
+        .btn-chart-mode.active {
+            color: #ffffff;
+            border-color: #ffffff;
+            background: #18181b;
+        }
+
+        /* Workspace Layout: 75% Profile & Analytics, 25% Tuning Studio */
+        .workspace-grid {
+            display: grid;
+            grid-template-columns: 75% 25%;
+            flex: 1;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        /* Right Panel: Tuning Sliders (Single Column Stack) */
+        .tuning-viewport {
+            background: var(--bg-base);
+            overflow-y: auto;
+            padding: 8px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .tuning-category {
+            background: var(--bg-card);
+            border: 1px solid var(--border-dim);
+            border-radius: 2px;
+            padding: 8px 10px;
+        }
+
+        .category-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 6px;
+            padding-bottom: 5px;
+            border-bottom: 1px solid var(--border-dim);
+        }
+
+        .category-title {
+            font-size: 0.74rem;
+            font-weight: 700;
+            letter-spacing: 0.6px;
+            color: #ffffff;
+            text-transform: uppercase;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .category-indicator {
+            display: inline-block;
+            width: 3px;
+            height: 10px;
+            background: var(--accent-cyan);
+            border-radius: 1px;
+        }
+
+        /* Single column slider stack for focused tuning */
+        .param-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .param-field {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+
+        .param-label {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.7rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+        }
+
+        .param-val {
+            font-family: 'JetBrains Mono', monospace;
+            color: #ffffff;
+            font-weight: 700;
+            font-size: 0.7rem;
+        }
+
+        /* Linear Razor-Thin Range Sliders */
+        input[type="range"] {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 100%;
+            height: 2px;
+            background: var(--border-medium);
+            border-radius: 0;
+            outline: none;
+            cursor: pointer;
+            margin: 4px 0;
+        }
+
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            appearance: none;
+            width: 8px;
+            height: 14px;
+            border-radius: 1px;
+            background: #ffffff;
+            border: 1px solid #000000;
+            cursor: ew-resize;
+            transition: background 0.15s ease;
+        }
+
+        input[type="range"]::-webkit-slider-thumb:hover {
+            background: var(--accent-cyan);
+        }
+
+        select {
+            background: var(--bg-input);
+            border: 1px solid var(--border-dim);
+            color: #f4f4f5;
+            padding: 4px 8px;
+            border-radius: 2px;
+            font-size: 0.72rem;
+            outline: none;
+            font-family: 'Outfit', sans-serif;
+            transition: border-color 0.15s ease;
+        }
+
+        select:focus {
+            border-color: #ffffff;
+        }
+
+        /* Left Panel: Vehicle Profile & Analytics (75% Workspace) */
+        .character-viewport {
+            background: var(--bg-panel);
+            border-right: 1px solid var(--border-dim);
+            padding: 8px 12px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* Symmetrical 2-Column Dashboard Grid inside 75% Profile Workspace */
+        .profile-dashboard-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            align-items: start;
+        }
+
+        .dashboard-col {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        /* Archetype Banner - Linear Engineering Card */
+        .archetype-banner {
+            background: var(--bg-card);
+            border: 1px solid var(--border-dim);
+            border-left: 3px solid #ffffff;
+            border-radius: 2px;
+            padding: 8px 12px;
+            position: relative;
+        }
+
+        .archetype-tag {
+            font-size: 0.6rem;
+            letter-spacing: 1.5px;
+            text-transform: uppercase;
+            color: var(--text-secondary);
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+        }
+
+        .archetype-name {
+            font-size: 1.15rem;
+            font-weight: 800;
+            color: #ffffff;
+            margin: 2px 0 3px 0;
+            letter-spacing: 0.3px;
+        }
+
+        .archetype-quote {
+            font-size: 0.71rem;
+            color: var(--text-secondary);
+            font-style: italic;
+            line-height: 1.35;
+        }
+
+        /* Balance & Telemetry Cards - Pure Black Minimalist */
+        .balance-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-dim);
+            border-radius: 2px;
+            padding: 8px 10px;
+        }
+
+        .meter-track {
+            height: 5px;
+            background: #141418;
+            border: 1px solid var(--border-dim);
+            border-radius: 1px;
+            position: relative;
+            margin: 7px 0 5px 0;
+            overflow: hidden;
+        }
+
+        .meter-center {
+            position: absolute;
+            left: 50%;
+            top: 0;
+            bottom: 0;
+            width: 1px;
+            background: #3f3f46;
+        }
+
+        .meter-indicator {
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            border-radius: 1px;
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .meter-labels {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.62rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* Behavior Breakdown */
+        .behavior-list {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .behavior-item {
+            background: #050507;
+            border: 1px solid var(--border-dim);
+            border-left: 2px solid #ffffff;
+            border-radius: 2px;
+            padding: 6px 9px;
+        }
+
+        .behavior-phase {
+            font-size: 0.65rem;
+            font-weight: 700;
+            color: #ffffff;
+            text-transform: uppercase;
+            margin-bottom: 2px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .behavior-desc {
+            font-size: 0.71rem;
+            color: var(--text-secondary);
+            line-height: 1.35;
+        }
+
+        /* Dynamic Performance Multi-Chart Grid (All Mode) */
+        .all-charts-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 6px;
+        }
+
+        .chart-grid-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border-dim);
+            border-radius: 2px;
+            padding: 6px 8px;
+            display: flex;
+            flex-direction: column;
+            min-width: 0;
+        }
+
+        .chart-grid-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+            padding-bottom: 4px;
+            border-bottom: 1px solid var(--border-dim);
+        }
+
+        .chart-grid-card-title {
+            font-size: 0.68rem;
+            font-weight: 700;
+            color: #f4f4f5;
+            letter-spacing: 0.4px;
+        }
+
+        .chart-grid-card-badge {
+            font-size: 0.58rem;
+            font-family: 'JetBrains Mono', monospace;
+            font-weight: 700;
+            color: #ffffff;
+            background: #18181b;
+            border: 1px solid var(--border-medium);
+            padding: 1px 5px;
+            border-radius: 1px;
+        }
+
+        .chart-grid-canvas {
+            width: 100%;
+            height: 180px;
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <div class="brand-title">
+            <span>CAR ENGINEER</span>
+            <span class="brand-slash">//</span>
+            <span class="brand-subtitle">CHARACTER STUDIO</span>
+        </div>
+        <div class="preset-bar">
+            <span style="font-size: 0.68rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; margin-right: 6px; font-weight: 700; letter-spacing: 0.5px;">PRESETS:</span>
+            <button class="btn-preset active" data-preset="preset_godzilla">AWD Catapult (GT-R)</button>
+            <button class="btn-preset" data-preset="preset_drift_missile">Drift Hoonigan (RWD)</button>
+            <button class="btn-preset" data-preset="preset_touge_apex">Touge Scalpel (Light NA)</button>
+        </div>
+    </header>
+
+    <div class="workspace-grid">
+        <!-- LEFT: VEHICLE DYNAMICS & CHARACTER ANALYSIS -->
+        <aside class="character-viewport">
+            <div class="archetype-banner">
+                <div class="archetype-tag">Vehicle Dynamics Profile</div>
+                <div class="archetype-name" id="char-archetype">Analyzing...</div>
+                <div class="archetype-quote" id="char-quote">“Tuning in progress...”</div>
+            </div>
+
+            <!-- SYMMETRICAL 2-COLUMN PROFILE DASHBOARD -->
+            <div class="profile-dashboard-grid">
+                <!-- SUB-COLUMN 1: CORNERING TRAJECTORY & TELEMETRY -->
+                <div class="dashboard-col">
+                    <!-- DYNAMIC HANDLING BALANCE & CORNERING TRAJECTORY -->
+                    <div class="balance-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 8px;">
+                            <div>
+                                <span style="font-size: 0.82rem; font-weight:700; color: #ffffff; letter-spacing: 0.4px;">CORNERING BALANCE & TRAJECTORY</span>
+                                <span id="trajectory-badge" style="display:inline-block; margin-left: 8px; font-size: 0.62rem; font-family:'JetBrains Mono', monospace; font-weight:700; padding: 2px 6px; border-radius: 1px; background: #141418; border: 1px solid var(--border-medium); color: #ffffff;">NEUTRAL TRACKING</span>
+                            </div>
+                            <span id="char-balance-val" style="font-family:'JetBrains Mono', monospace; font-size:0.85rem; font-weight:700;">0</span>
+                        </div>
+
+                        <!-- DYNAMIC SVG CORNER VISUALIZER -->
+                        <div style="position: relative; background: #000000; border: 1px solid var(--border-dim); border-radius: 2px; overflow: hidden; margin-bottom: 5px;">
+                            <svg id="corner-trajectory-svg" viewBox="0 0 480 180" style="width: 100%; height: 115px; display: block;">
+                                <defs>
+                                    <marker id="arrowUnder" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#38bdf8" />
+                                    </marker>
+                                    <marker id="arrowOver" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#f59e0b" />
+                                    </marker>
+                                    <marker id="arrowNeutral" viewBox="0 0 10 10" refX="6" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                                        <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981" />
+                                    </marker>
+                                </defs>
+
+                                <!-- Clean Road Boundary Lines (Garis Jalan) -->
+                                <path d="M 0 120 Q 140 30 320 0 L 480 0" fill="none" stroke="rgba(148, 163, 184, 0.4)" stroke-width="1.8" />
+                                <path d="M 120 180 Q 220 130 480 70" fill="none" stroke="rgba(148, 163, 184, 0.4)" stroke-width="1.8" />
+
+                                <!-- Intended Target Racing Line (Dashed) -->
+                                <path d="M 60 160 Q 175 80 400 35 L 480 20" fill="none" stroke="#3f3f46" stroke-width="1.5" stroke-dasharray="6 6" />
+
+                                <!-- Actual Dynamic Vehicle Path (Coloured Spline) -->
+                                <path id="svg-actual-path" d="M 60 160 Q 180 80 410 40" fill="none" stroke="#38bdf8" stroke-width="2.5" />
+
+                                <!-- Apex Point Marker -->
+                                <circle cx="340" cy="100" r="2.5" fill="#71717a" />
+                                <text x="340" y="114" font-size="7.5" fill="#71717a" font-family="'JetBrains Mono', monospace" text-anchor="middle">APEX</text>
+
+                                <!-- MINIMALIST WIREFRAME CHASSIS FRAME (RANGKA MOBIL) -->
+                                <g id="svg-car-group" transform="translate(230, 95) rotate(-35)">
+                                    <!-- Dynamic Push / Drift Vector Arrow -->
+                                    <g id="svg-vector-arrow"></g>
+
+                                    <!-- Chassis Wireframe Main Perimeter Frame -->
+                                    <rect id="svg-car-body" x="-14" y="-26" width="28" height="52" rx="1" fill="none" stroke="#38bdf8" stroke-width="1.8" />
+                                    
+                                    <!-- Chassis Backbone Center Line -->
+                                    <line x1="0" y1="-26" x2="0" y2="26" stroke="#3f3f46" stroke-width="1" stroke-dasharray="2 2" />
+                                    
+                                    <!-- Front & Rear Axles -->
+                                    <line x1="-14" y1="-17" x2="14" y2="-17" stroke="#71717a" stroke-width="1.5" />
+                                    <line x1="-14" y1="17" x2="14" y2="17" stroke="#71717a" stroke-width="1.5" />
+
+                                    <!-- Rear Wheels (Wireframe) -->
+                                    <rect x="-18" y="10" width="5" height="14" rx="1" fill="none" stroke="#a1a1aa" stroke-width="1.2" />
+                                    <rect x="13" y="10" width="5" height="14" rx="1" fill="none" stroke="#a1a1aa" stroke-width="1.2" />
+
+                                    <!-- Front Wheels (Steerable Wireframe) -->
+                                    <g id="svg-front-wheel-left" transform="translate(-15.5, -17) rotate(-15)">
+                                        <rect x="-2.5" y="-7" width="5" height="14" rx="1" fill="none" stroke="#a1a1aa" stroke-width="1.2" />
+                                    </g>
+                                    <g id="svg-front-wheel-right" transform="translate(15.5, -17) rotate(-15)">
+                                        <rect x="-2.5" y="-7" width="5" height="14" rx="1" fill="none" stroke="#a1a1aa" stroke-width="1.2" />
+                                    </g>
+                                </g>
+
+                                <!-- Legend Overlay -->
+                                <text x="14" y="20" font-size="8.5" fill="#71717a" font-family="'JetBrains Mono', monospace" font-weight="600">-- Intended Line</text>
+                                <text id="svg-path-label" x="14" y="33" font-size="8.5" fill="#38bdf8" font-family="'JetBrains Mono', monospace" font-weight="600">━ Actual Trajectory</text>
+                            </svg>
+                        </div>
+
+                        <!-- Balance Meter Bar -->
+                        <div class="meter-track">
+                            <div class="meter-center"></div>
+                            <div class="meter-indicator" id="balance-indicator"></div>
+                        </div>
+                        <div class="meter-labels">
+                            <span>◄ UNDERSTEER PUSH</span>
+                            <span>NEUTRAL</span>
+                            <span>SNAP OVERSTEER ►</span>
+                        </div>
+
+                        <div id="char-verdict" style="font-size:0.71rem; color:var(--text-secondary); margin-top:5px; line-height:1.35;">-</div>
+
+                        <!-- STEERING & ROAD TRADEOFF ANALYSIS -->
+                        <div style="margin-top: 6px; padding: 6px 8px; background: #050507; border: 1px solid var(--border-dim); border-radius: 2px;">
+                            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom: 4px;">
+                                <span style="font-size: 0.65rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-weight:700; text-transform:uppercase; letter-spacing: 0.5px;">STEERING & NARROW ROAD TRADEOFF</span>
+                                <span id="tradeoff-radius-val" style="font-family:'JetBrains Mono', monospace; font-size:0.72rem; font-weight:700; color: #38bdf8;">Radius: 25.0 m</span>
+                            </div>
+                            <div id="tradeoff-demand-val" style="font-size: 0.72rem; color: #fbbf24; font-family:'JetBrains Mono', monospace; margin-bottom: 3px; font-weight: 600;">-</div>
+                            <div id="tradeoff-desc-val" style="font-size: 0.71rem; color: var(--text-secondary); line-height: 1.35;">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- SUB-COLUMN 2: TELEMETRY & RACE ENGINEER DIAGNOSTICS -->
+                <div class="dashboard-col">
+                    <!-- VEHICLE DYNAMICS TELEMETRY -->
+                    <div class="balance-card">
+                        <span style="font-size: 0.76rem; font-weight:700; display:block; margin-bottom:6px; color: #ffffff; text-transform:uppercase; letter-spacing: 0.6px;">VEHICLE DYNAMICS TELEMETRY</span>
+                        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 5px;">
+                            <div style="background: #050507; padding: 5px 8px; border-radius: 2px; border: 1px solid var(--border-dim);">
+                                <div style="font-size: 0.58rem; color: var(--text-muted); text-transform: uppercase; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.4px;">0-100 km/h Launch</div>
+                                <div id="telemetry-0-100" style="font-family: 'JetBrains Mono', monospace; font-size: 0.92rem; font-weight: bold; color: #10b981;">- s</div>
+                            </div>
+                            <div style="background: #050507; padding: 5px 8px; border-radius: 2px; border: 1px solid var(--border-dim);">
+                                <div style="font-size: 0.58rem; color: var(--text-muted); text-transform: uppercase; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.4px;">100-0 km/h Brake (Dry)</div>
+                                <div id="telemetry-100-0" style="font-family: 'JetBrains Mono', monospace; font-size: 0.92rem; font-weight: bold; color: #38bdf8;">- m</div>
+                            </div>
+                            <div style="background: #050507; padding: 5px 8px; border-radius: 2px; border: 1px solid var(--border-dim);">
+                                <div style="font-size: 0.58rem; color: var(--text-muted); text-transform: uppercase; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.4px;">Max Lateral Grip</div>
+                                <div id="telemetry-lateral-g" style="font-family: 'JetBrains Mono', monospace; font-size: 0.92rem; font-weight: bold; color: #38bdf8;">- G</div>
+                            </div>
+                            <div style="background: #050507; padding: 5px 8px; border-radius: 2px; border: 1px solid var(--border-dim);">
+                                <div style="font-size: 0.58rem; color: var(--text-muted); text-transform: uppercase; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.4px;">Understeer Grad (K_us)</div>
+                                <div id="telemetry-kus" style="font-family: 'JetBrains Mono', monospace; font-size: 0.92rem; font-weight: bold; color: #fbbf24;">- °/G</div>
+                            </div>
+                            <div style="background: #050507; padding: 5px 8px; border-radius: 2px; border: 1px solid var(--border-dim);">
+                                <div style="font-size: 0.58rem; color: var(--text-muted); text-transform: uppercase; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.4px;">Throttle Latency</div>
+                                <div id="telemetry-throttle-lat" style="font-family: 'JetBrains Mono', monospace; font-size: 0.92rem; font-weight: bold; color: #ffffff;">- ms</div>
+                            </div>
+                            <div style="background: #050507; padding: 5px 8px; border-radius: 2px; border: 1px solid var(--border-dim);">
+                                <div style="font-size: 0.58rem; color: var(--text-muted); text-transform: uppercase; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.4px;">Wet Braking (Rain)</div>
+                                <div id="telemetry-wet-brake" style="font-family: 'JetBrains Mono', monospace; font-size: 0.92rem; font-weight: bold; color: #38bdf8;">- m</div>
+                            </div>
+                            <div style="background: #050507; padding: 5px 8px; border-radius: 2px; border: 1px solid var(--border-dim);">
+                                <div style="font-size: 0.58rem; color: var(--text-muted); text-transform: uppercase; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.4px;">Roll Gradient</div>
+                                <div id="telemetry-roll-grad" style="font-family: 'JetBrains Mono', monospace; font-size: 0.92rem; font-weight: bold; color: #f43f5e;">- °/G</div>
+                            </div>
+                            <div style="background: #050507; padding: 5px 8px; border-radius: 2px; border: 1px solid var(--border-dim);">
+                                <div style="font-size: 0.58rem; color: var(--text-muted); text-transform: uppercase; font-family: 'JetBrains Mono', monospace; letter-spacing: 0.4px;">Gravel / Hike Score</div>
+                                <div id="telemetry-gravel-hike" style="font-family: 'JetBrains Mono', monospace; font-size: 0.88rem; font-weight: bold; color: #f4f4f5;">- / -</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- RACE ENGINEER TECHNICAL DIAGNOSTICS -->
+                    <div class="balance-card">
+                        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:6px;">
+                            <span style="font-size: 0.76rem; font-weight:700; color: #ffffff; text-transform:uppercase; letter-spacing: 0.6px;">Race Engineer Diagnostic Notes</span>
+                            <span style="font-size: 0.58rem; color: #10b981; font-family:'JetBrains Mono', monospace; font-weight:700; letter-spacing: 0.5px;">LIVE AUDIT</span>
+                        </div>
+                        <div id="engineer-notes-container" style="display:flex; flex-direction:column; gap:5px;">
+                            <!-- Dynamic -->
+                        </div>
+                    </div>
+
+                    <!-- Dynamic Behavior Breakdown -->
+                    <div class="balance-card">
+                        <span style="font-size: 0.76rem; font-weight:700; display:block; margin-bottom:6px; color: #ffffff; text-transform:uppercase; letter-spacing: 0.6px;">Cornering Dynamics</span>
+                        <div class="behavior-list" id="behavior-list">
+                            <!-- Dynamic -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- DYNAMIC PERFORMANCE ANALYSIS (FULL-WIDTH 75% SECTION) -->
+            <div class="balance-card">
+                <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+                    <span style="font-size: 0.78rem; font-weight:700; color: #ffffff; text-transform:uppercase; letter-spacing: 0.6px;">Dynamic Performance Analysis</span>
+                    <span id="chart-mode-indicator" style="font-size: 0.65rem; color: var(--text-muted); font-family: 'JetBrains Mono', monospace; font-weight: 700; letter-spacing: 0.5px;">ALL PERFORMANCE CHARTS</span>
+                </div>
+                
+                <!-- Chart Mode Tabs (All Capsule on the far left) -->
+                <div class="chart-tab-bar" style="display: flex; gap: 4px; margin-bottom: 6px; overflow-x: auto; padding-bottom: 2px;">
+                    <button class="btn-chart-mode active" data-mode="all">All</button>
+                    <button class="btn-chart-mode" data-mode="dna">DNA Radar</button>
+                    <button class="btn-chart-mode" data-mode="friction">G-G Circle</button>
+                    <button class="btn-chart-mode" data-mode="slip">Tire Slip (Pacejka)</button>
+                    <button class="btn-chart-mode" data-mode="corners">Corner Loads</button>
+                    <button class="btn-chart-mode" data-mode="surfaces">Surfaces</button>
+                    <button class="btn-chart-mode" data-mode="throttle">Throttle</button>
+                    <button class="btn-chart-mode" data-mode="braking">100-0 Brake</button>
+                </div>
+
+                <!-- Single Mode Plotly View -->
+                <div id="dna-plotly-chart" style="width: 100%; height: 250px; display: none;"></div>
+
+                <!-- All Mode: Symmetrical Multi-Chart Grid (7-View Matrix) -->
+                <div id="all-charts-grid" class="all-charts-grid">
+                    <!-- 1. Vehicle DNA Radar -->
+                    <div class="chart-grid-card">
+                        <div class="chart-grid-card-header">
+                            <span class="chart-grid-card-title">1. Vehicle DNA Radar</span>
+                            <span class="chart-grid-card-badge">8-AXIS DYNAMICS</span>
+                        </div>
+                        <div id="chart-grid-dna" class="chart-grid-canvas"></div>
+                    </div>
+
+                    <!-- 2. G-G Friction Circle -->
+                    <div class="chart-grid-card">
+                        <div class="chart-grid-card-header">
+                            <span class="chart-grid-card-title">2. G-G Friction Circle</span>
+                            <span class="chart-grid-card-badge">TRACTION ELLIPSE</span>
+                        </div>
+                        <div id="chart-grid-friction" class="chart-grid-canvas"></div>
+                    </div>
+
+                    <!-- 3. Tire Slip Angle (Pacejka) -->
+                    <div class="chart-grid-card">
+                        <div class="chart-grid-card-header">
+                            <span class="chart-grid-card-title">3. Tire Slip Angle (Pacejka)</span>
+                            <span class="chart-grid-card-badge">LATERAL FORCE FY</span>
+                        </div>
+                        <div id="chart-grid-slip" class="chart-grid-canvas"></div>
+                    </div>
+
+                    <!-- 4. 4-Corner Dynamic Loads -->
+                    <div class="chart-grid-card">
+                        <div class="chart-grid-card-header">
+                            <span class="chart-grid-card-title">4. 4-Corner Dynamic Loads</span>
+                            <span class="chart-grid-card-badge">STATIC VS BRAKE DIVE</span>
+                        </div>
+                        <div id="chart-grid-corners" class="chart-grid-canvas"></div>
+                    </div>
+
+                    <!-- 5. Multi-Surface Adaptability -->
+                    <div class="chart-grid-card">
+                        <div class="chart-grid-card-header">
+                            <span class="chart-grid-card-title">5. Multi-Surface Adaptability</span>
+                            <span class="chart-grid-card-badge">DRY / WET / GRAVEL / HIKE</span>
+                        </div>
+                        <div id="chart-grid-surfaces" class="chart-grid-canvas"></div>
+                    </div>
+
+                    <!-- 6. Throttle & Spool Response -->
+                    <div class="chart-grid-card">
+                        <div class="chart-grid-card-header">
+                            <span class="chart-grid-card-title">6. Throttle & Spool Response</span>
+                            <span class="chart-grid-card-badge">PEDAL TRAVEL VS TORQUE</span>
+                        </div>
+                        <div id="chart-grid-throttle" class="chart-grid-canvas"></div>
+                    </div>
+
+                    <!-- 7. 100-0 km/h Braking Dynamics (Spans both columns symmetrically) -->
+                    <div class="chart-grid-card" style="grid-column: 1 / -1;">
+                        <div class="chart-grid-card-header">
+                            <span class="chart-grid-card-title">7. 100-0 km/h Braking Dynamics</span>
+                            <span class="chart-grid-card-badge">STOPPING DISTANCE & DECEL G</span>
+                        </div>
+                        <div id="chart-grid-braking" class="chart-grid-canvas"></div>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- RIGHT: 6 PILLARS TUNING STUDIO VIEWPORT -->
+        <main class="tuning-viewport" id="tuning-container">
+            <!-- Will be dynamically populated with all 6 categories -->
+        </main>
+    </div>
+
+    <script type="module" src="./characterStudio.js"></script>
+</body>
+</html>
