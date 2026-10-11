@@ -1,5 +1,6 @@
 {
   "version": 2,
+  "outputDirectory": ".",
   "rewrites": [
     { "source": "/", "destination": "/src/ui/characterStudio.html" },
     { "source": "/(.*)", "destination": "/$1" }
